@@ -109,7 +109,7 @@ th, td { text-align: left; padding: 9px 14px; vertical-align: top; }
 thead th { background: var(--ink); color: var(--bg); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 tbody tr + tr td { border-top: 1px solid var(--line); }
 tbody tr:hover td { background: var(--accent-soft); }
-td:first-child { font-weight: 600; }
+td:first-child { font-weight: 600; min-width: 190px; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.n { font-family: var(--mono); }
 td .sub { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
@@ -490,6 +490,7 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
   // views: #cap-nhat, #ctfl-v4, #luyen-tap; old section anchors still work
   var SECTION_VIEW = { han: "cap-nhat", moi: "cap-nhat", bang: "cap-nhat", ctfl: "ctfl-v4", de: "ctfl-v4", on: "ctfl-v4", the: "luyen-tap", quiz: "luyen-tap" };
   var tabs = document.getElementById("tabs"), current = null;
+  function viewTop() { return document.querySelector(".hero").offsetHeight; } // tabs are sticky, so their own offsetTop moves
   function route(initial) {
     var h = location.hash.slice(1), section = SECTION_VIEW[h] ? h : null;
     var view = section ? SECTION_VIEW[h] : (document.querySelector('.view[data-view="' + h + '"]') ? h : "cap-nhat");
@@ -497,11 +498,11 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
     tabs.querySelectorAll("a").forEach(function (a) { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     current = view;
     if (section) document.getElementById(section).scrollIntoView();
-    else if (!initial) window.scrollTo(0, tabs.offsetTop);
+    else if (!initial) window.scrollTo(0, viewTop());
   }
   window.addEventListener("hashchange", function () { route(false); });
   document.querySelectorAll(".entries a, .tabs a").forEach(function (a) {
-    a.addEventListener("click", function () { if (location.hash === a.getAttribute("href")) window.scrollTo(0, tabs.offsetTop); });
+    a.addEventListener("click", function () { if (location.hash === a.getAttribute("href")) window.scrollTo(0, viewTop()); });
   });
   route(true);
 
