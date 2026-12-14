@@ -5,25 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ISTQB có gì mới</title>
 <meta name="description" content="Tóm tắt thay đổi của các syllabus ISTQB, điểm khác của CTFL v4.0 so với bản 2018, flash card và câu hỏi tự kiểm tra.">
+<script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: dark hero with the nearest exam deadline as a countdown, then three views
+/* Layout: light by default (dark only via the toggle); hero with the nearest exam deadline as a countdown, then three views
    (Cập nhật / CTFL v4.0 / Luyện tập) behind a sticky tab bar. Square corners throughout. */
 :root {
   --bg: #f6f4ee; --surface: #ffffff; --ink: #15171c; --muted: #5b616b; --line: #d9d6cc;
   --accent: #2438c9; --accent-ink: #ffffff; --accent-soft: #e6e9fb;
   --hot: #c9360a; --ok: #1b7a3d; --ok-soft: #e3f3e7; --bad: #b3261e; --bad-soft: #fbe9e7;
-  --hero-bg: #15171c; --hero-fg: #f6f4ee; --hero-muted: #a9adb6; --hero-line: #3a3e47; --hero-hot: #ff7a45;
+  --hero-bg: #ffffff; --hero-fg: #15171c; --hero-muted: #5b616b; --hero-line: #d9d6cc; --hero-hot: #c9360a;
   --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #101216; --surface: #181b21; --ink: #e9eaee; --muted: #9aa1ad; --line: #2c313a;
-  --accent: #93a5ff; --accent-ink: #0d1020; --accent-soft: #1d2340;
-  --hot: #ff8a5c; --ok: #7ddc9a; --ok-soft: #16301f; --bad: #ff9a92; --bad-soft: #3a1c1a;
-  --hero-bg: #181b21; --hero-fg: #e9eaee; --hero-muted: #9aa1ad; --hero-line: #2c313a; --hero-hot: #ff8a5c;
-  color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #101216; --surface: #181b21; --ink: #e9eaee; --muted: #9aa1ad; --line: #2c313a;
   --accent: #93a5ff; --accent-ink: #0d1020; --accent-soft: #1d2340;
@@ -43,9 +38,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 code, .code { font-family: var(--mono); font-size: 0.9em; }
 
 /* hero */
-.hero { background: var(--hero-bg); color: var(--hero-fg); }
+.hero { background: var(--hero-bg); color: var(--hero-fg); border-bottom: 1px solid var(--line); }
 .hero .in { padding-block: 40px 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; }
-.stamp { font: 400 13px/1.5 var(--sans); color: var(--hero-muted); grid-column: 1 / -1; }
+.top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.stamp { font: 400 13px/1.5 var(--sans); color: var(--hero-muted); }
+#theme { font: 600 13px/1 var(--sans); padding: 8px 12px; min-height: 36px; border: 1px solid var(--hero-line); background: transparent; color: var(--hero-fg); cursor: pointer; }
+#theme:hover { border-color: var(--hero-fg); }
 h1 { font: 800 clamp(38px, 7vw, 68px)/1.02 var(--sans); letter-spacing: -0.03em; text-wrap: balance; }
 .lede { margin-top: 18px; font-size: 17px; color: var(--hero-muted); max-width: 46ch; }
 .count { border-left: 4px solid var(--hero-hot); padding-left: 20px; min-width: 0; }
@@ -106,7 +104,7 @@ h3 { font: 700 16.5px/1.35 var(--sans); }
 .scroll { overflow-x: auto; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font: 400 14.5px/1.5 var(--sans); }
 th, td { text-align: left; padding: 9px 14px; vertical-align: top; }
-thead th { background: var(--ink); color: var(--bg); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+thead th { background: var(--accent-soft); color: var(--ink); border-bottom: 2px solid var(--accent); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 tbody tr + tr td { border-top: 1px solid var(--line); }
 tbody tr:hover td { background: var(--accent-soft); }
 td:first-child { font-weight: 600; min-width: 190px; }
@@ -159,13 +157,13 @@ details .body { padding: 2px 18px 18px; display: flex; flex-direction: column; g
 .fc.noanim .fc-inner { transition: none; }
 .face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; min-height: 280px; padding: 28px 24px;
   display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; }
-.face.front { background: var(--hero-bg); color: var(--hero-fg); }
-.face.back { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); transform: rotateY(180deg); }
-.face .side { font: 700 12px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--hero-hot); }
+.face.front { background: var(--accent-soft); color: var(--ink); border: 2px solid var(--accent); }
+.face.back { background: var(--surface); color: var(--ink); border: 2px solid var(--ok); transform: rotateY(180deg); }
+.face .side { font: 700 12px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
 .face.back .side { color: var(--ok); }
 .face .text { font: 700 clamp(20px, 3.4vw, 28px)/1.35 var(--sans); max-width: 30ch; text-wrap: balance; }
 .face.back .text { font: 500 clamp(16px, 2.4vw, 19px)/1.55 var(--sans); max-width: 52ch; }
-.face .hint { font-size: 13px; color: var(--hero-muted); }
+.face .hint { font-size: 13px; color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row .push { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .fc-inner, .entries i { transition: none; } }
@@ -212,7 +210,7 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 <body>
 
 <div class="hero"><div class="in">
-  <div class="stamp">Cập nhật đến 11/12/2026 · Tóm tắt cá nhân, không phải tài liệu chính thức của ISTQB</div>
+  <div class="top"><div class="stamp">Cập nhật đến 11/12/2026 · Tóm tắt cá nhân, không phải tài liệu chính thức của ISTQB</div><button type="button" id="theme">Giao diện tối</button></div>
   <div>
     <h1>ISTQB có gì mới</h1>
     <p class="lede">Nếu bạn học ISTQB từ thời syllabus 2018, đây là những gì đã đổi: bản nào đang dùng, bản nào sắp ngừng thi, CTFL v4.0 khác bản cũ ở đâu, và phần kiến thức nên ôn lại.</p>
@@ -459,6 +457,15 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 <script>
 (function () {
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var themeBtn = document.getElementById("theme"), root = document.documentElement;
+  function paintTheme() { themeBtn.textContent = root.dataset.theme === "dark" ? "Giao diện sáng" : "Giao diện tối"; }
+  themeBtn.addEventListener("click", function () {
+    if (root.dataset.theme === "dark") delete root.dataset.theme; else root.dataset.theme = "dark";
+    try { localStorage.setItem("theme", root.dataset.theme || "light"); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
 
   // deadlines: state per row, and the nearest upcoming one becomes the hero countdown
   var now = new Date(); now.setHours(0, 0, 0, 0);
