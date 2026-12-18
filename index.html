@@ -5,11 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ISTQB có gì mới</title>
 <meta name="description" content="Tóm tắt thay đổi của các syllabus ISTQB, điểm khác của CTFL v4.0 so với bản 2018, flash card và câu hỏi tự kiểm tra.">
-<script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<script>
+// Theme: the reader's stored choice wins; otherwise follow the system setting.
+(function () {
+  var stored = null; try { stored = localStorage.getItem("theme"); } catch (e) {}
+  var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function apply() {
+    var dark = stored === "dark" || (stored !== "light" && mq && mq.matches);
+    if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+    document.dispatchEvent(new Event("themechange"));
+  }
+  window.setTheme = function (t) { stored = t; try { localStorage.setItem("theme", t); } catch (e) {} apply(); };
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+  apply();
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: light by default (dark only via the toggle); hero with the nearest exam deadline as a countdown, then three views
+/* Layout: follows the system theme until the reader picks one with the toggle; hero with the nearest exam deadline as a countdown, then three views
    (Cập nhật / CTFL v4.0 / Luyện tập) behind a sticky tab bar. Square corners throughout. */
 :root {
   --bg: #f6f4ee; --surface: #ffffff; --ink: #15171c; --muted: #5b616b; --line: #d9d6cc;
@@ -143,6 +157,20 @@ details .body { padding: 2px 18px 18px; display: flex; flex-direction: column; g
 .btn:hover { background: var(--accent-soft); }
 .btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.go:hover { filter: brightness(1.1); background: var(--accent); }
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1.5px solid var(--ink); }
+.modes a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 700; }
+.modes a + a { border-left: 1.5px solid var(--ink); }
+.modes a small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.modes a:hover { background: var(--accent-soft); }
+.modes a[aria-current="true"] { background: var(--ink); color: var(--bg); }
+.modes a[aria-current="true"] small { color: inherit; opacity: .75; }
+.btn.small { font-size: 14px; font-weight: 500; padding: 10px 14px; border-color: var(--line); }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.known { border-color: var(--ok); color: var(--ok); }
+.fc.is-known .face.front { border-color: var(--ok); }
+.fc-note { font-size: 14px; color: var(--muted); }
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) { .touch-only { display: inline; } .key-only { display: none; } }
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .steps i { height: 6px; background: var(--line); }
 .steps i.cur { background: var(--ink); }
@@ -199,8 +227,8 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 
 @media (max-width: 760px) {
   .hero .in { grid-template-columns: 1fr; padding-top: 28px; gap: 24px; }
-  .entries { grid-template-columns: 1fr; margin-top: 0; }
-  .entries a, .entries a + a { padding: 14px 0; border-left: 0; }
+  .entries { display: none; } /* they repeat the tab bar that follows */
+  .hero .in { padding-bottom: 24px; }
   .tabs a { font-size: 14px; }
   main .in { padding-block: 28px 48px; }
   .view { gap: 44px; }
@@ -415,9 +443,13 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 </div>
 
 <div class="view" data-view="luyen-tap" hidden>
+<nav class="modes" id="modes" aria-label="Cách luyện tập">
+  <a href="#the" data-mode="the">Flash card<small id="mode-the">18 thẻ</small></a>
+  <a href="#quiz" data-mode="quiz">Tự kiểm tra<small id="mode-quiz">10 câu</small></a>
+</nav>
 <section id="the">
   <div class="practice-head"><h2>Flash card</h2><span class="meter" id="fc-count">1 / 18</span></div>
-  <p>Bấm vào thẻ để lật. Phím mũi tên trái, phải hoặc vuốt ngang để chuyển thẻ; phím cách để lật.</p>
+  <p><span class="key-only">Bấm vào thẻ để lật. Phím mũi tên trái, phải để chuyển thẻ; phím cách để lật.</span><span class="touch-only">Chạm vào thẻ để lật, vuốt ngang để chuyển thẻ.</span> Đánh dấu thẻ đã thuộc để lần sau chỉ ôn phần còn lại; tiến độ được lưu trên máy này.</p>
   <div class="steps" id="fc-steps" aria-hidden="true"></div>
   <button type="button" class="fc" id="card" aria-describedby="fc-count">
     <span class="fc-inner">
@@ -425,7 +457,9 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
       <span class="face back" aria-hidden="true"><span class="side">Trả lời</span><span class="text" id="card-back"></span></span>
     </span>
   </button>
-  <div class="row"><button type="button" class="btn" id="fc-prev">← Trước</button><button type="button" class="btn go" id="fc-next">Sau →</button><button type="button" class="btn push" id="fc-shuffle">Xáo thẻ</button></div>
+  <div class="row"><button type="button" class="btn" id="fc-prev">← Trước</button><button type="button" class="btn go" id="fc-next">Sau →</button><button type="button" class="btn known push" id="fc-known">Đã thuộc</button></div>
+  <div class="row"><button type="button" class="btn small" id="fc-only" aria-pressed="false">Chỉ thẻ chưa thuộc</button><button type="button" class="btn small" id="fc-shuffle">Xáo thẻ</button><button type="button" class="btn small" id="fc-reset">Xoá đánh dấu</button></div>
+  <p class="fc-note" id="fc-note" hidden></p>
 </section>
 
 <section id="quiz">
@@ -460,11 +494,8 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 
   var themeBtn = document.getElementById("theme"), root = document.documentElement;
   function paintTheme() { themeBtn.textContent = root.dataset.theme === "dark" ? "Giao diện sáng" : "Giao diện tối"; }
-  themeBtn.addEventListener("click", function () {
-    if (root.dataset.theme === "dark") delete root.dataset.theme; else root.dataset.theme = "dark";
-    try { localStorage.setItem("theme", root.dataset.theme || "light"); } catch (e) {}
-    paintTheme();
-  });
+  themeBtn.addEventListener("click", function () { window.setTheme(root.dataset.theme === "dark" ? "light" : "dark"); });
+  document.addEventListener("themechange", paintTheme);
   paintTheme();
 
   // deadlines: state per row, and the nearest upcoming one becomes the hero countdown
@@ -494,6 +525,12 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
   });
   var recall = document.querySelector("#on details"); if (recall) recall.parentNode.classList.add("recall");
 
+  // practice progress, kept in this browser only
+  var KEY = "istqb-practice", store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+  if (typeof store !== "object") store = {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
   // views: #cap-nhat, #ctfl-v4, #luyen-tap; old section anchors still work
   var SECTION_VIEW = { han: "cap-nhat", moi: "cap-nhat", bang: "cap-nhat", ctfl: "ctfl-v4", de: "ctfl-v4", on: "ctfl-v4", the: "luyen-tap", quiz: "luyen-tap" };
   var tabs = document.getElementById("tabs"), current = null;
@@ -504,11 +541,18 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
     document.querySelectorAll(".view").forEach(function (v) { v.hidden = v.dataset.view !== view; });
     tabs.querySelectorAll("a").forEach(function (a) { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     current = view;
-    if (section) document.getElementById(section).scrollIntoView();
+    if (view === "luyen-tap") {
+      if (h === "the" || h === "quiz") { store.mode = h; save(); }
+      var mode = store.mode === "quiz" ? "quiz" : "the";
+      document.getElementById("the").hidden = mode !== "the"; document.getElementById("quiz").hidden = mode !== "quiz";
+      document.querySelectorAll("#modes a").forEach(function (a) { a.setAttribute("aria-current", a.dataset.mode === mode ? "true" : "false"); });
+      if (!initial) window.scrollTo(0, viewTop());
+    }
+    else if (section) document.getElementById(section).scrollIntoView();
     else if (!initial) window.scrollTo(0, viewTop());
   }
   window.addEventListener("hashchange", function () { route(false); });
-  document.querySelectorAll(".entries a, .tabs a").forEach(function (a) {
+  document.querySelectorAll(".entries a, .tabs a, .modes a").forEach(function (a) {
     a.addEventListener("click", function () { if (location.hash === a.getAttribute("href")) window.scrollTo(0, viewTop()); });
   });
   route(true);
@@ -546,35 +590,62 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
     ["Bốn testing quadrants chứa gì?", "Q1: component tests. Q2: functional, user story tests. Q3: exploratory, usability, UAT. Q4: smoke, non-functional."]
   ];
 
-  // flash cards
-  var ci = 0, back = false, order = CARDS.map(function (_, i) { return i; }), seen = {};
+  // flash cards: position, order and "known" marks are remembered
+  var N = CARDS.length, back = false, seen = {};
+  function validOrder(o) { return Array.isArray(o) && o.length === N && o.slice().sort(function (x, y) { return x - y; }).every(function (v, i) { return v === i; }); }
+  var order = validOrder(store.order) ? store.order : CARDS.map(function (_, i) { return i; });
+  var ci = store.ci >= 0 && store.ci < N ? store.ci | 0 : 0;
+  var known = store.known && typeof store.known === "object" ? store.known : {};
+  var only = !!store.only;
   var cardEl = document.getElementById("card"), frontEl = document.getElementById("card-front"), backEl = document.getElementById("card-back"),
-      countEl = document.getElementById("fc-count"), fcSteps = document.getElementById("fc-steps");
+      countEl = document.getElementById("fc-count"), fcSteps = document.getElementById("fc-steps"), knownBtn = document.getElementById("fc-known"),
+      onlyBtn = document.getElementById("fc-only"), noteEl = document.getElementById("fc-note");
   CARDS.forEach(function () { fcSteps.appendChild(el("i")); });
+  function knownCount() { return order.filter(function (c) { return known[c]; }).length; }
+  function saveCards() { store.order = order; store.ci = ci; store.known = known; store.only = only; save(); }
   function paintCard() {
-    cardEl.classList.toggle("flipped", back);
+    var k = knownCount(), isKnown = !!known[order[ci]];
+    cardEl.classList.toggle("flipped", back); cardEl.classList.toggle("is-known", isKnown);
     cardEl.querySelector(".front").setAttribute("aria-hidden", back ? "true" : "false");
     cardEl.querySelector(".back").setAttribute("aria-hidden", back ? "false" : "true");
-    countEl.textContent = (ci + 1) + " / " + CARDS.length;
-    Array.prototype.forEach.call(fcSteps.children, function (s, i) { s.className = i === ci ? "cur" : (seen[order[i]] ? "seen" : ""); });
+    countEl.textContent = "Thẻ " + (ci + 1) + " / " + N + " · đã thuộc " + k;
+    knownBtn.textContent = isKnown ? "Bỏ đánh dấu thuộc" : "Đã thuộc";
+    onlyBtn.setAttribute("aria-pressed", only ? "true" : "false");
+    onlyBtn.textContent = "Chỉ thẻ chưa thuộc (" + (N - k) + ")";
+    document.getElementById("mode-the").textContent = N + " thẻ · đã thuộc " + k;
+    noteEl.hidden = k < N; if (k === N) noteEl.textContent = "Bạn đã đánh dấu thuộc cả " + N + " thẻ. Bấm \"Xoá đánh dấu\" để học lại từ đầu.";
+    Array.prototype.forEach.call(fcSteps.children, function (s, i) { s.className = i === ci ? "cur" : (known[order[i]] ? "ok" : (seen[order[i]] ? "seen" : "")); });
   }
   function loadCard() {
     var c = CARDS[order[ci]];
     cardEl.classList.add("noanim"); back = false; frontEl.textContent = c[0]; backEl.textContent = c[1];
-    paintCard(); void cardEl.offsetWidth; cardEl.classList.remove("noanim");
+    paintCard(); void cardEl.offsetWidth; cardEl.classList.remove("noanim"); saveCards();
   }
   function flip() { back = !back; if (back) seen[order[ci]] = true; paintCard(); }
-  function go(d) { ci = (ci + d + CARDS.length) % CARDS.length; loadCard(); }
+  function go(d) {
+    var skip = only && knownCount() < N;                     // with "unknown only", step over known cards
+    for (var n = 0; n < N; n++) { ci = (ci + d + N) % N; if (!skip || !known[order[ci]]) break; }
+    loadCard();
+  }
   cardEl.addEventListener("click", flip);
   document.getElementById("fc-prev").addEventListener("click", function () { go(-1); });
   document.getElementById("fc-next").addEventListener("click", function () { go(1); });
+  knownBtn.addEventListener("click", function () {
+    if (known[order[ci]]) { delete known[order[ci]]; paintCard(); saveCards(); return; }
+    known[order[ci]] = true;
+    if (knownCount() < N) go(1); else { only = false; paintCard(); saveCards(); }
+  });
+  onlyBtn.addEventListener("click", function () {
+    only = !only;
+    if (only && known[order[ci]] && knownCount() < N) go(1); else { paintCard(); saveCards(); }
+  });
+  document.getElementById("fc-reset").addEventListener("click", function () { known = {}; seen = {}; only = false; ci = 0; loadCard(); });
   document.getElementById("fc-shuffle").addEventListener("click", function () {
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
-    ci = 0; seen = {}; loadCard();
+    ci = 0; seen = {}; if (only && known[order[0]] && knownCount() < N) go(1); else loadCard();
   });
   document.addEventListener("keydown", function (e) {
-    if (current !== "luyen-tap" || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (document.getElementById("quiz").contains(document.activeElement)) return;
+    if (current !== "luyen-tap" || store.mode === "quiz" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   });
   var tx = null;
@@ -587,7 +658,7 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
 
   // quiz: one question at a time, then a result with the missed questions
   var qbox = document.getElementById("qbox"), qSteps = document.getElementById("q-steps"), qCount = document.getElementById("q-count");
-  var qi, picks, LETTERS = "ABCD";
+  var qi, picks, restoring = false, LETTERS = "ABCD";
   QUIZ.forEach(function () { qSteps.appendChild(el("i")); });
   function paintSteps() {
     Array.prototype.forEach.call(qSteps.children, function (s, i) {
@@ -602,7 +673,7 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
       var b = el("button"); b.type = "button";
       b.appendChild(el("span", "b", LETTERS[k])); b.appendChild(el("span", null, text));
       b.addEventListener("click", function () {
-        picks[qi] = k;
+        picks[qi] = k; saveQuiz();
         opts.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === item.a) x.classList.add("right"); });
         var good = k === item.a; if (!good) b.classList.add("wrong");
         why.appendChild(el("b", good ? "ok" : "no", good ? "Đúng. " : "Chưa đúng. ")); why.appendChild(document.createTextNode(item.w));
@@ -611,7 +682,7 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
       opts.appendChild(b);
     });
     var nextBtn = el("button", "btn go", qi === QUIZ.length - 1 ? "Xem kết quả" : "Câu tiếp →"); nextBtn.type = "button";
-    nextBtn.addEventListener("click", function () { qi++; if (qi < QUIZ.length) ask(); else finish(); });
+    nextBtn.addEventListener("click", function () { qi++; saveQuiz(); if (qi < QUIZ.length) ask(); else finish(); });
     row.appendChild(nextBtn);
     qbox.appendChild(el("div", "qt", item.q)); qbox.appendChild(opts); qbox.appendChild(why); qbox.appendChild(row);
     paintSteps();
@@ -636,10 +707,19 @@ footer h2 { font-size: 18px; letter-spacing: 0; }
       qbox.appendChild(ul);
     }
     var row = el("div", "row"), again = el("button", "btn go", "Làm lại"); again.type = "button"; again.id = "reset";
-    again.addEventListener("click", start); row.appendChild(again); qbox.appendChild(row); again.focus();
+    again.addEventListener("click", start); row.appendChild(again); qbox.appendChild(row); if (!restoring) again.focus();
   }
-  function start() { qi = 0; picks = []; ask(); }
-  start();
+  function saveQuiz() {
+    store.quiz = { qi: qi, picks: picks }; save();
+    var done = picks.filter(function (p) { return p != null; }).length;
+    document.getElementById("mode-quiz").textContent = QUIZ.length + " câu" + (done ? " · đã làm " + done : "");
+  }
+  function start() { qi = 0; picks = []; saveQuiz(); ask(); }
+  var sq = store.quiz;
+  if (sq && Array.isArray(sq.picks) && sq.picks.length <= QUIZ.length && sq.picks.every(function (p) { return p === 0 || p === 1 || p === 2 || p === 3; })) {
+    picks = sq.picks; qi = picks.length; saveQuiz();          // resume at the first unanswered question
+    restoring = true; if (qi < QUIZ.length) ask(); else finish(); restoring = false;
+  } else start();
 })();
 </script>
 </body>
